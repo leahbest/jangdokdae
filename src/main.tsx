@@ -2,6 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles.css';
+import { applySettings } from './lib/settings';
+
+// 저장된 화면 모드·표지 색을 그리기 전에 먼저 적용해요(깜빡임 방지).
+applySettings();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

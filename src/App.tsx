@@ -18,6 +18,8 @@ import { JarScreen } from './screens/JarScreen';
 import { Report } from './screens/Report';
 import { AuthScreen, RecoveryCode } from './screens/Auth';
 import { Landing } from './screens/Landing';
+import { NoticeList, hasUnread, useNotices, type NoticePost } from './components/Notices';
+import { adoptAccountSettings, updateSettings, useSettings } from './lib/settings';
 
 export default function App() {
   return (
@@ -42,8 +44,8 @@ function Root() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); adoptAccountSettings(data.session?.user.user_metadata); });
+    const { data } = supabase.auth.onAuthStateChange((e, s) => { setSession(s); if (e === 'SIGNED_IN') adoptAccountSettings(s?.user.user_metadata); });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -85,6 +87,9 @@ function Main({ store, account, onShowCode }: { store: Store; account: string | 
   const [route, setRoute] = useState<Route>(() => parse(location.hash));
   const [sheet, setSheetRaw] = useState<SheetState>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+  const notices = useNotices();
+  const [noticeSeen, setNoticeSeen] = useState(false);
+  const unread = !noticeSeen && hasUnread(notices.posts);
 
   // 처음 들어온 사람에게는 이용방법을 한 번 보여줘요.
   useEffect(() => {
@@ -152,7 +157,7 @@ function Main({ store, account, onShowCode }: { store: Store; account: string | 
       <div className="head-actions">
         {view.name === 'home' && <button className="ghost" type="button" onClick={() => nav('report')} aria-label="이달의 리포트"><span className="wide-only">이달의 </span>리포트</button>}
         <button className="icon-btn help-btn" type="button" onClick={() => openSheet({ k: 'help' })} aria-label="이용방법">?</button>
-        <button className="ghost account-btn" type="button" onClick={() => openSheet({ k: 'account' })}>{account ?? '체험 모드'}</button>
+        <button className="ghost account-btn" type="button" onClick={() => openSheet({ k: 'account' })}>{account ?? '체험 모드'}{unread && <span className="dot" aria-label="새 공지" />}</button>
       </div>
     </header>
   );
@@ -243,15 +248,21 @@ function Main({ store, account, onShowCode }: { store: Store; account: string | 
         <HelpSheet onClose={() => { try { localStorage.setItem('jangdokdae-help-seen', '1'); } catch { /* 무시 */ } close(); }} />
       )}
       {s?.k === 'account' && (
-        <AccountSheet account={account} onClose={close} onShowCode={(c) => { close(); onShowCode(c); }} />
+        <AccountSheet account={account} notices={notices} unread={unread} onReadNotices={() => setNoticeSeen(true)}
+          onClose={close} onShowCode={(c) => { close(); onShowCode(c); }} />
       )}
     </>
   );
 }
 
-function AccountSheet({ account, onClose, onShowCode }: { account: string | null; onClose: () => void; onShowCode: (c: string) => void }) {
+type AccountProps = {
+  account: string | null; notices: { posts: NoticePost[] | null; failed: boolean }; unread: boolean;
+  onReadNotices: () => void; onClose: () => void; onShowCode: (c: string) => void;
+};
+
+function AccountSheet({ account, notices, unread, onReadNotices, onClose, onShowCode }: AccountProps) {
   const [err, setErr] = useState('');
-  const [mode, setMode] = useState<'menu' | 'code' | 'delete'>('menu');
+  const [mode, setMode] = useState<'menu' | 'code' | 'delete' | 'notices' | 'settings'>('menu');
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   if (!account) {
@@ -266,17 +277,28 @@ function AccountSheet({ account, onClose, onShowCode }: { account: string | null
   const back = () => { setMode('menu'); setErr(''); setTyped(''); };
   return (
     <Sheet onClose={onClose} label="내 계정">
-      <h2>{account}</h2>
+      <h2>{mode === 'notices' ? '공지사항' : mode === 'settings' ? '설정' : account}</h2>
       {mode === 'menu' && (
         <>
           <p className="lead">같은 아이디로 로그인하면 휴대폰과 PC에서 같은 장독대를 볼 수 있어요.</p>
           <div className="menu">
+            <button type="button" onClick={() => { setMode('notices'); onReadNotices(); }}>📢 공지사항{unread && <span className="dot" aria-label="새 공지" />}</button>
+            <button type="button" onClick={() => setMode('settings')}>⚙️ 설정</button>
+            <hr className="menu-sep" />
             <button type="button" onClick={() => setMode('code')}>복구 코드 새로 만들기</button>
             <button type="button" onClick={() => { onClose(); signOut(); }}>로그아웃</button>
             <button type="button" className="danger" onClick={() => setMode('delete')}>회원 탈퇴</button>
           </div>
         </>
       )}
+      {mode === 'notices' && (
+        <>
+          <p className="lead">장독대 업데이트 소식을 모아뒀어요.</p>
+          <NoticeList posts={notices.posts} failed={notices.failed} />
+          <div className="sheet-actions"><button className="ghost" type="button" onClick={back}>← 돌아가기</button></div>
+        </>
+      )}
+      {mode === 'settings' && <SettingsPane onBack={back} />}
       {mode === 'code' && (
         <>
           <p>새 복구 코드를 만들면 예전 코드는 더 이상 쓸 수 없어요.</p>
@@ -309,5 +331,36 @@ function AccountSheet({ account, onClose, onShowCode }: { account: string | null
         </form>
       )}
     </Sheet>
+  );
+}
+
+function SettingsPane({ onBack }: { onBack: () => void }) {
+  const st = useSettings();
+  return (
+    <>
+      <p className="lead">휴대폰과 PC에 함께 적용돼요.</p>
+      <fieldset className="setting">
+        <legend>화면 모드</legend>
+        <div className="seg" role="radiogroup">
+          {([['system', '기기 설정 따르기'], ['light', '라이트'], ['dark', '다크']] as const).map(([k, l]) => (
+            <button key={k} type="button" role="radio" aria-checked={st.theme === k} className={st.theme === k ? 'on' : ''}
+              onClick={() => updateSettings({ theme: k })}>{l}</button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="setting">
+        <legend>표지 색</legend>
+        <div className="seg seg-col" role="radiogroup">
+          {([['gray-first', '담을 땐 흑백, 다 보면 컬러', '기본'], ['color-first', '담을 땐 컬러, 다 보면 흑백', '']] as const).map(([k, l, tag]) => (
+            <button key={k} type="button" role="radio" aria-checked={st.cover === k} className={st.cover === k ? 'on' : ''}
+              onClick={() => updateSettings({ cover: k })}>
+              <span className={`swatch ${k}`} aria-hidden="true"><i /><i /></span>
+              <span>{l}{tag && <small> · {tag}</small>}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div className="sheet-actions"><button className="ghost" type="button" onClick={onBack}>← 돌아가기</button></div>
+    </>
   );
 }
