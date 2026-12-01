@@ -48,25 +48,31 @@ type Yes24Item = { itemId: number; title?: string; subTitle?: string; author?: s
 async function yes24Books(q: string): Promise<Hit[] | null> {
   const key = process.env.YES24_KEY?.trim();
   if (!key) return null;
-  const u = new URL('https://apis.yes24.com/v1/goods/itemList');
-  u.searchParams.set('query', q);
-  u.searchParams.set('category', 'ALL');
-  u.searchParams.set('sort', 'DEFAULT'); // 인기도순: 많이 읽힌 판본이 위로
-  u.searchParams.set('pageSize', '30');
-  let r: Response;
-  try {
-    r = await fetchWithTimeout(u.toString(), { headers: { 'X-Api-Key': key, accept: 'application/json' } }, 6000);
-  } catch {
-    return null;
-  }
-  if (!r.ok) {
-    if (r.status !== 404) console.warn('yes24', r.status, await r.text().catch(() => ''));
-    return null;
-  }
-  const body = (await r.json().catch(() => null)) as { data?: { items?: Yes24Item[] } } | null;
-  const items = (body?.data?.items || []).filter((b) => !/음반|DVD|블루레이|LP|굿즈|문구/i.test(b.goodsSortNm || ''));
+  // 인기도순과 정확도순을 함께 받아 합쳐요. (인기도순만 쓰면 '파친코'처럼 원하는 책이 아예 빠지는 일이 있어요)
+  const call = async (sort: 'DEFAULT' | 'RELATION'): Promise<Yes24Item[] | null> => {
+    const u = new URL('https://apis.yes24.com/v1/goods/itemList');
+    u.searchParams.set('query', q);
+    u.searchParams.set('category', 'ALL');
+    u.searchParams.set('sort', sort);
+    u.searchParams.set('pageSize', '30');
+    try {
+      const r = await fetchWithTimeout(u.toString(), { headers: { 'X-Api-Key': key, accept: 'application/json' } }, 6000);
+      if (r.status === 404) return [];
+      if (!r.ok) { console.warn('yes24', sort, r.status, await r.text().catch(() => '')); return null; }
+      const body = (await r.json().catch(() => null)) as { data?: { items?: Yes24Item[] } } | null;
+      return body?.data?.items || [];
+    } catch {
+      return null;
+    }
+  };
+  const [pop, rel] = await Promise.all([call('DEFAULT'), call('RELATION')]);
+  if (!pop && !rel) return null;
+  const seen = new Set<number>();
+  const items = [...(pop || []), ...(rel || [])]
+    .filter((b) => !/음반|DVD|블루레이|LP|굿즈|문구/i.test(b.goodsSortNm || ''))
+    .filter((b) => (seen.has(b.itemId) ? false : (seen.add(b.itemId), true)));
   if (!items.length) return null;
-  // 인기도순 결과에서 제목이 검색어와 맞는 책을 위로 (같은 점수끼리는 인기도 순서 유지)
+  // 제목이 검색어와 맞는 책을 위로. 같은 점수끼리는 인기도순 → 정확도순 결과 순서 그대로.
   const norm = (x: string) => decode(x).replace(/[\s\p{P}]/gu, '').toLowerCase();
   const nq = norm(q);
   const score = (b: Yes24Item) => {
@@ -75,7 +81,7 @@ async function yes24Books(q: string): Promise<Hit[] | null> {
     if (t.startsWith(nq)) return 2;
     return t.includes(nq) ? 1 : 0;
   };
-  const ranked = items.map((b, i) => ({ b, i, s: score(b) })).sort((x, y) => y.s - x.s || x.i - y.i).map((x) => x.b);
+  const ranked = items.map((b, i) => ({ b, i, s: score(b) })).sort((x, y) => y.s - x.s || x.i - y.i).map((x) => x.b).slice(0, 40);
   return ranked.map((b) => ({
     title: decode(b.title || ''),
     creator: decode(b.author || '').replace(/\s*저(?=\s*(\/|,|$))/g, '').trim(),
