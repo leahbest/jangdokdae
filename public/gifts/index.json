@@ -1,0 +1,41 @@
+[
+ {
+  "id": "hankyoreh-turn",
+  "name": "한겨레 턴 시리즈",
+  "jar_name": "한겨레 턴",
+  "type": "book",
+  "note": "요즘 청소년 소설 중에 제일 맛 좋은 것만 골라 담갔다. 한 권씩 꺼내 먹어 보거라.",
+  "count": 11,
+  "preview": [
+   "https://image.yes24.com/goods/126680270/L",
+   "https://image.yes24.com/goods/127072993/L",
+   "https://image.yes24.com/goods/128196180/L"
+  ]
+ },
+ {
+  "id": "safehouse-short",
+  "name": "안전가옥 쇼-트",
+  "jar_name": "안전가옥 쇼-트",
+  "type": "book",
+  "note": "짧고 매콤한 장르소설들이다. 출출할 때 하나씩 집어 먹기 좋지.",
+  "count": 35,
+  "preview": [
+   "https://image.yes24.com/goods/87005254/L",
+   "https://image.yes24.com/goods/89913383/L",
+   "https://image.yes24.com/goods/92098738/L"
+  ]
+ },
+ {
+  "id": "minumsa-world",
+  "name": "민음사 세계문학전집",
+  "jar_name": "민음사 세계문학전집",
+  "type": "book",
+  "note": "할미가 평생 묵힌 큰 장독이다. 1권부터 차근차근, 천천히 깨 보거라.",
+  "count": 497,
+  "preview": [
+   "https://image.yes24.com/goods/17364/L",
+   "https://image.yes24.com/goods/17361/L",
+   "https://image.yes24.com/goods/57197/L"
+  ]
+ }
+]

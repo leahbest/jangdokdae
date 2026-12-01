@@ -71,6 +71,16 @@ export function useJangdok(store: Store, onError: (msg: string) => void) {
       run((js) => [...js, jar], () => store.createJar(jar));
       return jar.id;
     },
+    /** 할머니의 선물: 새 장독 하나에 목록을 순서대로 한 번에 담아요. */
+    addGiftJar(name: string, type: JarType, list: Pick<Item, 'title' | 'creator' | 'sub' | 'cover_url' | 'source_url'>[]) {
+      const jar: Jar = { id: uuid(), name, type, broken_at: null, position: Date.now() / 1000, created_at: nowISO(), items: [] };
+      const at = nowISO();
+      const items: Item[] = list.map((d, n) => ({
+        id: uuid(), jar_id: jar.id, ...d, done_at: null, rating: null, memo: null, position: n, created_at: at,
+      }));
+      run((js) => [...js, { ...jar, items }], async () => { await store.createJar(jar); await store.addItems(items); });
+      return jar.id;
+    },
     renameJar: (id: string, name: string) => patchJar(id, { name }),
     breakJar: (id: string) => patchJar(id, { broken_at: nowISO() }),
     unbreakJar: (id: string) => patchJar(id, { broken_at: null }),

@@ -416,3 +416,28 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .nl-pages button{min-width:34px;height:34px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-size:14px;color:var(--muted)}
 .nl-pages button.on{border-color:var(--brand);background:var(--brand-tint);color:var(--brand);font-weight:600}
 .nl-pages button:disabled{opacity:.35;cursor:default}
+
+/* ── 할머니의 선물 ── */
+.fab-gift{bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--brand);border:1px solid var(--line)}
+.grandma{display:block;flex:none;border-radius:50%;object-fit:cover}
+.grandma-temp{display:grid;place-items:center;background:var(--brand-tint);line-height:1}
+.gift-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.gift-head .lead{margin:4px 0 0}
+.gift-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gift-list button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.gift-list button:hover{background:var(--well)}
+.gift-covers{display:flex;flex:none;width:76px;height:56px;position:relative}
+.gift-covers img{position:absolute;top:0;width:38px;height:56px;object-fit:cover;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25);filter:grayscale(1)}
+.gift-covers img:nth-child(1){left:0}.gift-covers img:nth-child(2){left:19px}.gift-covers img:nth-child(3){left:38px}
+.gift-text{display:flex;flex-direction:column;min-width:0;flex:1}
+.gift-text b{font-size:15px}.gift-text small{color:var(--muted);font-size:12.5px}
+.gift-go{color:var(--soft);font-size:22px}
+.gift-back{margin-bottom:8px}
+.gift-note{display:flex;gap:10px;align-items:flex-start;background:var(--brand-tint);border-radius:14px;padding:10px 12px;margin:10px 0 10px}
+.gift-note p{margin:0;font-size:14px;color:var(--ink)}
+.gift-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0 4px}
+.gift-grid .art{aspect-ratio:2/3;border-radius:4px;overflow:hidden}
+.gift-grid .art img{width:100%;height:100%;object-fit:cover}
+.gift-grid .art.todo{filter:grayscale(1) contrast(.92) brightness(1.06);opacity:.85}
+.gift-more{text-align:right}
+@media (max-width:420px){.gift-grid{grid-template-columns:repeat(4,1fr)}}

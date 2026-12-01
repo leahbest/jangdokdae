@@ -8,6 +8,8 @@ export interface Store {
   updateJar(id: string, patch: JarPatch): Promise<void>;
   deleteJar(id: string): Promise<void>;
   addItem(item: Item): Promise<void>;
+  /** 여러 작품을 한 번에 (할머니의 선물) */
+  addItems(items: Item[]): Promise<void>;
   updateItem(id: string, patch: ItemPatch): Promise<void>;
   deleteItem(id: string): Promise<void>;
 }
@@ -56,6 +58,9 @@ export class SupabaseStore implements Store {
   }
   async addItem(item: Item) {
     this.check(await this.sb.from('items').insert(item));
+  }
+  async addItems(items: Item[]) {
+    for (let i = 0; i < items.length; i += 100) this.check(await this.sb.from('items').insert(items.slice(i, i + 100)));
   }
   async updateItem(id: string, patch: ItemPatch) {
     const old = 'cover_url' in patch ? await this.coversOf('id', id) : [];
@@ -116,6 +121,10 @@ export class LocalStore implements Store {
   }
   async addItem(item: Item) {
     this.jars.find((x) => x.id === item.jar_id)?.items.push(structuredClone(item));
+    this.save();
+  }
+  async addItems(items: Item[]) {
+    for (const it of items) this.jars.find((x) => x.id === it.jar_id)?.items.push(structuredClone(it));
     this.save();
   }
   async updateItem(id: string, patch: ItemPatch) {

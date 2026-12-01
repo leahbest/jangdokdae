@@ -12,6 +12,7 @@ import {
   AddSheet, CoverSheet, CrackSheet, ItemMenuSheet, JarMenuSheet, LadleSheet, MemoSheet, NewJarSheet, RatingSheet,
 } from './components/sheets';
 import { HelpSheet } from './components/Help';
+import { GiftIcon, GiftSheet } from './components/Gifts';
 import { AnnouncementBar } from './components/Announcement';
 import { Home } from './screens/Home';
 import { JarScreen } from './screens/JarScreen';
@@ -78,7 +79,7 @@ function parse(h: string): Route {
 
 type SheetState =
   | { k: 'newJar' } | { k: 'item'; id: string } | { k: 'rate'; id: string } | { k: 'memo'; id: string } | { k: 'cover'; id: string }
-  | { k: 'jarMenu' } | { k: 'crack'; jarId: string } | { k: 'add' } | { k: 'ladle' } | { k: 'account' } | { k: 'help' } | null;
+  | { k: 'jarMenu' } | { k: 'crack'; jarId: string } | { k: 'add' } | { k: 'ladle' } | { k: 'gift' } | { k: 'account' } | { k: 'help' } | null;
 
 function Main({ store, account, onShowCode }: { store: Store; account: string | null; onShowCode: (c: string) => void }) {
   const toast = useToast();
@@ -198,6 +199,11 @@ function Main({ store, account, onShowCode }: { store: Store; account: string | 
       </main>
 
       {view.name !== 'report' && (
+        <button className="fab fab-gift" type="button" onClick={() => openSheet({ k: 'gift' })} aria-label="할머니의 선물">
+          <GiftIcon />할머니의 선물
+        </button>
+      )}
+      {view.name !== 'report' && (
         <button className="fab" type="button" onClick={() => openSheet({ k: 'ladle' })} aria-label="모든 장독에서 한 국자 뜨기">
           <LadleIcon />한 국자 뜨기
         </button>
@@ -243,6 +249,11 @@ function Main({ store, account, onShowCode }: { store: Store; account: string | 
       )}
       {s?.k === 'ladle' && (
         <LadleSheet jars={jars} onClose={close} onGo={(jarId, itemId) => { close(); setFocusId(itemId); nav(`jar-${jarId}`); setTimeout(() => setFocusId(itemId)); }} />
+      )}
+      {s?.k === 'gift' && (
+        <GiftSheet jars={jars} onClose={close}
+          onOpenJar={(id) => { close(); nav(`jar-${id}`); }}
+          onReceive={(g, list) => { const id = data.addGiftJar(g.jar_name, g.type, list); close(); nav(`jar-${id}`); toast.show(`🎁 ‘${g.name}’ ${list.length}권을 장독에 담았어요`); }} />
       )}
       {s?.k === 'help' && (
         <HelpSheet onClose={() => { try { localStorage.setItem('jangdokdae-help-seen', '1'); } catch { /* 무시 */ } close(); }} />
