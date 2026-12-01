@@ -40,7 +40,6 @@ export function PleadPane({ account, onBack }: { account: string; onBack: () => 
 
   return (
     <form onSubmit={send}>
-      <Tantrum />
       <div className="gift-note"><Grandma size={44} /><p>“무엇이 필요하냐? 불편한 거, 궁금한 거, 바라는 거 다 말해 보거라.”</p></div>
       <div className="seg plead-kinds" role="radiogroup" aria-label="종류">
         {KINDS.map((k) => (
@@ -63,9 +62,3 @@ export function PleadPane({ account, onBack }: { account: string; onBack: () => 
   );
 }
 
-/** 떼쓰는 아이 그림 (/gifts/tantrum.webp). 파일이 없으면 아무것도 안 보여요. */
-function Tantrum() {
-  const [ok, setOk] = useState(true);
-  if (!ok) return null;
-  return <img className="tantrum" src="/gifts/tantrum.webp" alt="" onError={() => setOk(false)} />;
-}
