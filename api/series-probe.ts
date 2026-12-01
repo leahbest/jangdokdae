@@ -2,7 +2,7 @@
 // GET /api/series-probe?q=민음사 세계문학전집&pages=3
 import { HttpError, fetchWithTimeout, one, type Req, type Res } from './_lib.js';
 
-type Item = { itemId: number; title?: string; author?: string; publisher?: string; publishDate?: string;
+type Item = { itemId: number; title?: string; subTitle?: string; author?: string; publisher?: string; publishDate?: string;
   goodsSortNm?: string; goodsType?: string; isbn13?: string; cover?: string; series?: { seriesId: number; seriesName: string }[] };
 
 export default async function handler(req: Req, res: Res) {
@@ -11,7 +11,7 @@ export default async function handler(req: Req, res: Res) {
     if (!key) throw new HttpError(503, 'no key');
     const q = one(req.query.q);
     if (!q || q.length > 60) throw new HttpError(400, 'q');
-    const pages = Math.min(Math.max(Number(one(req.query.pages)) || 1, 1), 5);
+    const pages = Math.min(Math.max(Number(one(req.query.pages)) || 1, 1), 8);
     const category = one(req.query.category) || 'BOOK';
     const sort = one(req.query.sort) || 'RELATION';
     const out: Item[] = [];
@@ -38,7 +38,7 @@ export default async function handler(req: Req, res: Res) {
     res.status(200).json({
       total,
       count: out.length,
-      items: out.map((b) => ({ id: b.itemId, t: b.title, a: b.author, p: b.publisher, d: b.publishDate, k: b.goodsSortNm, gt: b.goodsType,
+      items: out.map((b) => ({ id: b.itemId, t: b.title, st: b.subTitle, a: b.author, p: b.publisher, d: b.publishDate, k: b.goodsSortNm, gt: b.goodsType,
         isbn: b.isbn13, s: (b.series || []).map((x) => `${x.seriesId}:${x.seriesName}`).join('|'), c: b.cover })),
     });
   } catch (e) {
