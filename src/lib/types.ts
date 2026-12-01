@@ -1,4 +1,4 @@
-export type JarType = 'book' | 'webnovel' | 'comic' | 'movie' | 'drama' | 'variety' | 'musical' | 'play';
+export type JarType = 'book' | 'webnovel' | 'comic' | 'movie' | 'drama' | 'variety' | 'musical' | 'play' | 'free';
 
 /** src: 표지 검색처. null이면 검색 없이 이미지 링크·사진으로 담아요. */
 export const TYPES: Record<JarType, { label: string; src: string | null }> = {
@@ -10,6 +10,7 @@ export const TYPES: Record<JarType, { label: string; src: string | null }> = {
   variety: { label: '예능', src: 'TMDB' },
   musical: { label: '뮤지컬', src: null },
   play: { label: '연극', src: null },
+  free: { label: '자유', src: '예스24' }, // 종류 섞어 담기: 책은 검색, 나머지는 표지 넣기
 };
 
 export interface Item {

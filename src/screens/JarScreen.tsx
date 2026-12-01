@@ -71,7 +71,7 @@ export function JarScreen({ jar, focusId, onToggle, onMove, onItemMenu, onAdd, o
       {!s.n ? (
         <div className="empty">
           <h2>아직 담긴 게 없어요</h2>
-          <p>{TYPES[jar.type].label}을(를) 찾아서 첫 작품을 담아보세요.</p>
+          <p>{jar.type === 'free' ? '책, 영화, 공연… 무엇이든 담아보세요.' : `${TYPES[jar.type].label}을(를) 찾아서 첫 작품을 담아보세요.`}</p>
           <button className="primary" type="button" onClick={onAdd}>+ 담기</button>
         </div>
       ) : items.length ? (

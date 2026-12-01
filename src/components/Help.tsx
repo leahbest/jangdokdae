@@ -39,7 +39,7 @@ export function HelpSheet({ onClose }: { onClose: () => void }) {
       <div className="help-list">
         <Step icon={<MiniJar />} title="1. 장독 놓기">
           <p>홈에서 <b>+ 새 장독 놓기</b>를 눌러 종류(책, 영화, 웹툰…)를 고르고 이름을 붙여요.</p>
-          <p className="help-tip">한 장독에는 한 종류만 담겨요. 취미별로 여러 개 놓아보세요.</p>
+          <p className="help-tip">한 장독에는 한 종류만 담겨요. 종류를 섞어 담고 싶으면 ‘자유’ 장독을 놓으세요.</p>
         </Step>
 
         <Step icon={<span className="help-emoji">🖼️</span>} title="2. 담기 · 표지 넣는 법" open>

@@ -146,7 +146,7 @@ export default async function handler(req: Req, res: Res) {
     if (q.length > 100) throw new HttpError(400, '검색어가 너무 길어요.');
     let hits: Hit[];
     switch (type) {
-      case 'book': case 'comic': case 'webnovel': hits = await books(q); break;
+      case 'book': case 'comic': case 'webnovel': case 'free': hits = await books(q); break;
       case 'movie': hits = await tmdb(q, 'movie'); break;
       case 'drama': case 'variety': hits = await tmdb(q, 'tv'); break;
       default: throw new HttpError(400, '이 종류는 검색 대신 표지 넣기로 담아요.');
