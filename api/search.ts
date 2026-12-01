@@ -66,7 +66,17 @@ async function yes24Books(q: string): Promise<Hit[] | null> {
   const body = (await r.json().catch(() => null)) as { data?: { items?: Yes24Item[] } } | null;
   const items = (body?.data?.items || []).filter((b) => !/음반|DVD|블루레이|LP|굿즈|문구/i.test(b.goodsSortNm || ''));
   if (!items.length) return null;
-  return items.map((b) => ({
+  // 인기도순 결과에서 제목이 검색어와 맞는 책을 위로 (같은 점수끼리는 인기도 순서 유지)
+  const norm = (x: string) => decode(x).replace(/[\s\p{P}]/gu, '').toLowerCase();
+  const nq = norm(q);
+  const score = (b: Yes24Item) => {
+    const t = norm(b.title || '');
+    if (t === nq) return 3;
+    if (t.startsWith(nq)) return 2;
+    return t.includes(nq) ? 1 : 0;
+  };
+  const ranked = items.map((b, i) => ({ b, i, s: score(b) })).sort((x, y) => y.s - x.s || x.i - y.i).map((x) => x.b);
+  return ranked.map((b) => ({
     title: decode(b.title || ''),
     creator: decode(b.author || '').replace(/\s*저(?=\s*(\/|,|$))/g, '').trim(),
     sub: [b.goodsSortNm === 'eBook' || /전자책|eBook/i.test(b.goodsSortNm || '') ? 'eBook' : '', b.publisher, (b.publishDate || '').slice(0, 4)]

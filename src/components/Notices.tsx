@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 
 /** 공지사항 게시판: Supabase notices 표의 글을 최신순(고정 글 먼저)으로 보여줘요. */
@@ -67,10 +67,43 @@ export function NoticeList({ posts, failed }: { posts: NoticePost[] | null; fail
               </span>
               <time dateTime={p.created_at}>{fmt(p.created_at)}</time>
             </summary>
-            <p className="nl-body">{p.body}</p>
+            <NoticeBody text={p.body} />
           </details>
         </li>
       ))}
     </ul>
   );
+}
+
+/** **굵게** 표시만 지원해요. */
+function inline(t: string): ReactNode {
+  return t.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{part.slice(2, -2)}</b> : <Fragment key={i}>{part}</Fragment>);
+}
+
+const IMG = /^!\[([^\]]*)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)$/;
+
+/** 본문: 일반 줄은 그대로, `![설명](/notices/사진.png)` 줄은 사진으로 보여줘요. */
+function NoticeBody({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
+  let buf: string[] = [];
+  const flush = () => {
+    const t = buf.join('\n').replace(/^\n+|\n+$/g, '');
+    if (t) blocks.push(<p key={blocks.length} className="nl-body">{inline(t)}</p>);
+    buf = [];
+  };
+  for (const line of text.split('\n')) {
+    const m = line.trim().match(IMG);
+    if (m) {
+      flush();
+      blocks.push(
+        <figure key={blocks.length} className="nl-fig">
+          <img src={m[2]} alt={m[1]} loading="lazy" />
+          {m[1] && <figcaption>{m[1]}</figcaption>}
+        </figure>,
+      );
+    } else buf.push(line);
+  }
+  flush();
+  return <div className="nl-content">{blocks}</div>;
 }

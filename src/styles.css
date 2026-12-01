@@ -406,3 +406,9 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .swatch{display:inline-flex;gap:3px;flex:none}
 .swatch i{display:block;width:16px;height:22px;border-radius:3px;background:linear-gradient(160deg,#e0784b,#3d7fc4)}
 .swatch.gray-first i:first-child,.swatch.color-first i:last-child{filter:grayscale(1);opacity:.8}
+.nl-content{padding:0 4px 14px}
+.nl-content .nl-body{margin:0 0 12px;padding:0}
+.nl-content .nl-body:last-child{margin-bottom:0}
+.nl-fig{margin:4px 0 14px}
+.nl-fig img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--well)}
+.nl-fig figcaption{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
