@@ -168,6 +168,8 @@ export function CrackSheet({ jar, onClose, onSee }: { jar: Jar; onClose: () => v
   );
 }
 
+const addedKey = (title: string, creator: string) => `${title.trim()}|${(creator || '').trim()}`;
+
 type NewItem = { title: string; creator: string; sub: string; source_url: string | null; cover_url: string | null };
 type Hit = { title: string; creator: string; sub: string; cover: string | null; link: string | null };
 type AddTab = 'search' | 'cover' | 'manual';
@@ -189,8 +191,9 @@ async function getJSON<T>(url: string): Promise<T> {
 export function AddSheet({ jar, onClose, onAdd }: { jar: Jar; onClose: () => void; onAdd: (d: NewItem) => void }) {
   const searchable = !!TYPES[jar.type].src;
   const [tab, setTab] = useState<AddTab>(searchable ? 'search' : 'cover');
-  const [added, setAdded] = useState<string[]>(() => jar.items.map((i) => i.title));
-  const add = (d: NewItem) => { onAdd(d); setAdded((a) => [...a, d.title]); };
+  // 같은 제목이라도 저자·번역자가 다르면 다른 판본이라 따로 담을 수 있게 '제목|만든 사람'으로 구분해요.
+  const [added, setAdded] = useState<string[]>(() => jar.items.map((i) => addedKey(i.title, i.creator)));
+  const add = (d: NewItem) => { onAdd(d); setAdded((a) => [...a, addedKey(d.title, d.creator)]); };
 
   return (
     <Sheet onClose={onClose} label="담기">
@@ -244,7 +247,7 @@ function SearchPane({ jar, added, onAdd }: { jar: Jar; added: string[]; onAdd: (
       {err && <p className="err" role="alert">{err}</p>}
       <div className="results">
         {hits?.map((h, k) => {
-          const done = added.includes(h.title);
+          const done = added.includes(addedKey(h.title, h.creator));
           return (
             <div className="result" key={`${h.link}-${k}`}>
               <Cover it={{ title: h.title, creator: h.creator, cover_url: h.cover }} />
