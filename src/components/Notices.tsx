@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 
-/** 공지사항 게시판: Supabase notices 표의 글을 최신순(고정 글 먼저)으로 보여줘요. */
+/** 공지사항 게시판: Supabase notices 표의 글을 고정 글 먼저, 그다음 날짜 오름차순으로 5개씩 보여줘요. */
 export type NoticePost = { id: string; title: string; body: string; pinned: boolean; created_at: string };
 
 const SEEN = 'jangdokdae-notices-seen';
@@ -16,8 +16,8 @@ export function useNotices() {
       .from('notices')
       .select('id,title,body,pinned,created_at')
       .order('pinned', { ascending: false })
-      .order('created_at', { ascending: false })
-      .limit(50)
+      .order('created_at', { ascending: true })
+      .limit(200)
       .then(({ data, error }) => {
         if (!alive) return;
         // 표가 아직 없으면(설치 전) 빈 게시판으로 보여줘요.
@@ -47,31 +47,49 @@ const fmt = (iso: string) => {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 };
 
+const PER_PAGE = 5;
+
 export function NoticeList({ posts, failed }: { posts: NoticePost[] | null; failed: boolean }) {
   const [seenBefore] = useState(() => { try { return localStorage.getItem(SEEN) || ''; } catch { return ''; } });
+  const [page, setPage] = useState(0);
   useEffect(() => { if (posts) markRead(posts); }, [posts]);
 
   if (!posts) return <p className="hint">불러오는 중…</p>;
   if (failed) return <p className="hint">공지사항을 불러오지 못했어요. 잠시 후 다시 열어주세요.</p>;
   if (!posts.length) return <p className="hint">아직 올라온 공지가 없어요.</p>;
+  const pages = Math.ceil(posts.length / PER_PAGE);
+  const cur = Math.min(page, pages - 1);
+  const shown = posts.slice(cur * PER_PAGE, cur * PER_PAGE + PER_PAGE);
   return (
-    <ul className="notice-list">
-      {posts.map((p, i) => (
-        <li key={p.id}>
-          <details open={i === 0}>
-            <summary>
-              <span className="nl-title">
-                {p.pinned && <span className="pill nl-pin">고정</span>}
-                {p.title}
-                {p.created_at > seenBefore && <span className="nl-new" aria-label="새 글">N</span>}
-              </span>
-              <time dateTime={p.created_at}>{fmt(p.created_at)}</time>
-            </summary>
-            <NoticeBody text={p.body} />
-          </details>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="notice-list">
+        {shown.map((p, i) => (
+          <li key={p.id}>
+            <details open={i === 0}>
+              <summary>
+                <span className="nl-title">
+                  {p.pinned && <span className="pill nl-pin">고정</span>}
+                  {p.title}
+                  {p.created_at > seenBefore && <span className="nl-new" aria-label="새 글">N</span>}
+                </span>
+                <time dateTime={p.created_at}>{fmt(p.created_at)}</time>
+              </summary>
+              <NoticeBody text={p.body} />
+            </details>
+          </li>
+        ))}
+      </ul>
+      {pages > 1 && (
+        <nav className="nl-pages" aria-label="공지사항 페이지">
+          <button type="button" disabled={cur === 0} onClick={() => setPage(cur - 1)} aria-label="이전 페이지">‹</button>
+          {Array.from({ length: pages }, (_, k) => (
+            <button key={k} type="button" className={k === cur ? 'on' : ''} aria-current={k === cur ? 'page' : undefined}
+              onClick={() => setPage(k)}>{k + 1}</button>
+          ))}
+          <button type="button" disabled={cur === pages - 1} onClick={() => setPage(cur + 1)} aria-label="다음 페이지">›</button>
+        </nav>
+      )}
+    </>
   );
 }
 

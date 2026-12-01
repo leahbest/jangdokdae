@@ -412,3 +412,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .nl-fig{margin:4px 0 14px}
 .nl-fig img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--well)}
 .nl-fig figcaption{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+.nl-pages{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:14px}
+.nl-pages button{min-width:34px;height:34px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-size:14px;color:var(--muted)}
+.nl-pages button.on{border-color:var(--brand);background:var(--brand-tint);color:var(--brand);font-weight:600}
+.nl-pages button:disabled{opacity:.35;cursor:default}
