@@ -40,7 +40,7 @@ def minumsa():
 
 GIFTS = [
     {'id': 'hankyoreh-turn', 'name': '한겨레 턴 시리즈', 'jar_name': '한겨레 턴', 'type': 'book',
-     'note': '요즘 청소년 소설 중에 제일 맛 좋은 것만 골라 담갔다. 한 권씩 꺼내 먹어 보거라.',
+     'note': '특별한 상상하기에 제일 맛 좋은 것만 골라 담갔다. 한 권씩 꺼내 먹어 보거라.',
      'items': yes24_series('turn.json', '339244')},
     {'id': 'safehouse-short', 'name': '안전가옥 쇼-트', 'jar_name': '안전가옥 쇼-트', 'type': 'book',
      'note': '짧고 매콤한 장르소설들이다. 출출할 때 하나씩 집어 먹기 좋지.',
