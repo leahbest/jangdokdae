@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 /* ── 바텀 시트 ─────────────────────────────── */
-export function Sheet({ onClose, children, label }: { onClose: () => void; children: ReactNode; label: string }) {
+export function Sheet({ onClose, children, label, full = false }: { onClose: () => void; children: ReactNode; label: string; full?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -13,8 +13,8 @@ export function Sheet({ onClose, children, label }: { onClose: () => void; child
     return () => document.removeEventListener('keydown', onKey);
   }, []);
   return (
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={label} ref={ref}>
+    <div className={`overlay${full ? ' overlay-full' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={`sheet${full ? ' sheet-full' : ''}`} role="dialog" aria-modal="true" aria-label={label} ref={ref}>
         {children}
       </div>
     </div>

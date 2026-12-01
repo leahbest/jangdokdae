@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Item, Jar, JarType } from '../lib/types';
 import { Sheet } from './ui';
-import { Cover } from './visuals';
+import { Cover, JAR_BODY } from './visuals';
 
 /** 할머니의 선물: 제작자가 미리 담가둔 도장깨기 시리즈 (public/gifts/*.json) */
 export type Gift = { id: string; name: string; jar_name: string; type: JarType; note: string; count: number; preview: string[] };
@@ -37,7 +37,8 @@ export function GiftSheet({ jars, onClose, onReceive, onOpenJar }: {
   if (pick) {
     const mine = owned(pick);
     return (
-      <Sheet onClose={onClose} label={pick.name}>
+      <Sheet onClose={onClose} label={pick.name} full>
+        <button type="button" className="icon-btn gift-x" onClick={onClose} aria-label="닫기">✕</button>
         <button type="button" className="link gift-back" onClick={() => { setPick(null); setErr(''); }}>← 선물 보따리</button>
         <h2>{pick.name}</h2>
         <div className="gift-note"><Grandma size={44} /><p>“{pick.note}”</p></div>
@@ -66,7 +67,8 @@ export function GiftSheet({ jars, onClose, onReceive, onOpenJar }: {
   }
 
   return (
-    <Sheet onClose={onClose} label="할머니의 선물">
+    <Sheet onClose={onClose} label="할머니의 선물" full>
+      <button type="button" className="icon-btn gift-x" onClick={onClose} aria-label="닫기">✕</button>
       <div className="gift-hero">
         <Grandma size={180} className="grandma-big" />
         <h2>할머니의 선물</h2>
@@ -74,12 +76,18 @@ export function GiftSheet({ jars, onClose, onReceive, onOpenJar }: {
       </div>
       {err && <p className="err">{err}</p>}
       {!gifts && !err && <p className="hint">보따리 푸는 중…</p>}
-      <ul className="gift-ovals">
+      <ul className="gift-jars">
         {(gifts || []).map((g) => (
           <li key={g.id}>
             <button type="button" className={owned(g) ? 'owned' : ''} onClick={() => setPick(g)}>
-              <b>{g.name}</b>
-              <small>{g.count}권{owned(g) ? ' · 받았어요 ✓' : ''}</small>
+              <svg viewBox="0 0 100 104" aria-hidden="true">
+                <path d={JAR_BODY} className="gj-body" />
+                <rect x="31" y="11" width="38" height="10" rx="3" className="gj-rim" />
+              </svg>
+              <span className="gj-text">
+                <b>{g.name}</b>
+                <small>{g.count}권{owned(g) ? ' ✓' : ''}</small>
+              </span>
             </button>
           </li>
         ))}

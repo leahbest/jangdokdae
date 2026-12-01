@@ -456,4 +456,27 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .gift-ovals button small{font-size:11px;color:var(--muted)}
 .gift-ovals button.owned{border-style:dashed}
 @media (max-width:360px){.gift-ovals{grid-template-columns:repeat(2,1fr)}}
-.fab-gift{padding-left:18px;padding-right:18px}
+
+/* 선물 버튼을 한 국자 뜨기와 같은 크기로 */
+.fab{min-width:150px;min-height:48px;justify-content:center}
+.fab-gift{padding:12px 18px}
+/* 전체 화면 시트 (할머니의 선물) */
+.overlay-full{padding:0;align-items:stretch}
+.sheet-full{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;position:relative;
+  padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,calc((100% - 560px) / 2)) calc(28px + env(safe-area-inset-bottom,0px))}
+.gift-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:1}
+/* 항아리 모양 선물 버튼 */
+.gift-jars{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}
+.gift-jars button{position:relative;width:100%;aspect-ratio:100/104;border:0;background:none;padding:0;color:var(--brand-ink);transition:transform .15s}
+.gift-jars button:hover{transform:translateY(-2px)}
+.gift-jars svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gj-body{fill:var(--brand);stroke:var(--brand);stroke-width:2}
+.gj-rim{fill:var(--brand)}
+.gift-jars button:hover .gj-body{filter:brightness(1.08)}
+.gift-jars button.owned .gj-body{fill:var(--brand-tint);stroke-dasharray:5 4}
+.gift-jars button.owned .gj-rim{fill:var(--brand-tint);stroke:var(--brand);stroke-width:1.5}
+.gift-jars button.owned{color:var(--brand)}
+.gj-text{position:absolute;left:14%;right:14%;top:32%;bottom:10%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.gj-text b{font-size:13px;line-height:1.25;word-break:keep-all}
+.gj-text small{font-size:11px;opacity:.85}
+@media (max-width:360px){.gift-jars{grid-template-columns:repeat(2,1fr)}}
