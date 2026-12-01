@@ -480,3 +480,16 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .gj-text b{font-size:13px;line-height:1.25;word-break:keep-all}
 .gj-text small{font-size:11px;opacity:.85}
 @media (max-width:360px){.gift-jars{grid-template-columns:repeat(2,1fr)}}
+
+/* ── 할머니한테 떼쓰기 ── */
+.plead-kinds{margin:4px 0 10px}
+.plead-kinds button{flex:1 1 0;padding:8px 6px}
+.field textarea{width:100%;resize:vertical;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--well);color:var(--ink);font:inherit;line-height:1.5}
+.field textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+.plead-count{text-align:right;margin-top:4px}
+.plead-done{text-align:center;padding:8px 0}
+.plead-done .grandma{margin:0 auto 8px;width:96px;height:96px}
+.plead-say{font-family:var(--f-display);font-size:17px;margin:0 0 8px}
+.plead-done .sheet-actions{justify-content:center}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tantrum{display:block;width:min(150px,40vw);height:auto;margin:0 auto 4px;filter:drop-shadow(0 6px 10px rgba(40,30,20,.15))}

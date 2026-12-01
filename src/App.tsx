@@ -21,6 +21,7 @@ import { AuthScreen, RecoveryCode } from './screens/Auth';
 import { Landing } from './screens/Landing';
 import { NoticeList, hasUnread, useNotices, type NoticePost } from './components/Notices';
 import { adoptAccountSettings, updateSettings, useSettings } from './lib/settings';
+import { PleadPane } from './components/Plead';
 
 export default function App() {
   return (
@@ -273,7 +274,7 @@ type AccountProps = {
 
 function AccountSheet({ account, notices, unread, onReadNotices, onClose, onShowCode }: AccountProps) {
   const [err, setErr] = useState('');
-  const [mode, setMode] = useState<'menu' | 'code' | 'delete' | 'notices' | 'settings'>('menu');
+  const [mode, setMode] = useState<'menu' | 'code' | 'delete' | 'notices' | 'settings' | 'plead'>('menu');
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   if (!account) {
@@ -288,13 +289,14 @@ function AccountSheet({ account, notices, unread, onReadNotices, onClose, onShow
   const back = () => { setMode('menu'); setErr(''); setTyped(''); };
   return (
     <Sheet onClose={onClose} label="내 계정">
-      <h2>{mode === 'notices' ? '공지사항' : mode === 'settings' ? '설정' : account}</h2>
+      <h2>{mode === 'notices' ? '공지사항' : mode === 'settings' ? '설정' : mode === 'plead' ? '할머니한테 떼쓰기' : account}</h2>
       {mode === 'menu' && (
         <>
           <p className="lead">같은 아이디로 로그인하면 휴대폰과 PC에서 같은 장독대를 볼 수 있어요.</p>
           <div className="menu">
             <button type="button" onClick={() => { setMode('notices'); onReadNotices(); }}>📢 공지사항{unread && <span className="dot" aria-label="새 공지" />}</button>
             <button type="button" onClick={() => setMode('settings')}>⚙️ 설정</button>
+            <button type="button" onClick={() => setMode('plead')}>🥺 할머니한테 떼쓰기</button>
             <hr className="menu-sep" />
             <button type="button" onClick={() => setMode('code')}>복구 코드 새로 만들기</button>
             <button type="button" onClick={() => { onClose(); signOut(); }}>로그아웃</button>
@@ -310,6 +312,7 @@ function AccountSheet({ account, notices, unread, onReadNotices, onClose, onShow
         </>
       )}
       {mode === 'settings' && <SettingsPane onBack={back} />}
+      {mode === 'plead' && <PleadPane account={account} onBack={back} />}
       {mode === 'code' && (
         <>
           <p>새 복구 코드를 만들면 예전 코드는 더 이상 쓸 수 없어요.</p>
