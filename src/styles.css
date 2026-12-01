@@ -441,3 +441,19 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .gift-grid .art.todo{filter:grayscale(1) contrast(.92) brightness(1.06);opacity:.85}
 .gift-more{text-align:right}
 @media (max-width:420px){.gift-grid{grid-template-columns:repeat(4,1fr)}}
+
+.grandma{border-radius:0;object-fit:contain}
+.gift-note .grandma{width:44px;height:44px}
+.gift-hero{text-align:center;margin:-4px 0 14px}
+.gift-hero .grandma-big{width:min(180px,46vw);height:auto;margin:0 auto 6px;filter:drop-shadow(0 6px 10px rgba(40,30,20,.15))}
+.gift-hero .lead{margin:6px 0 0}
+.gift-ovals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.gift-ovals button{width:100%;min-height:76px;border-radius:50%;border:2px solid var(--brand);background:var(--surface);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 12px;text-align:center;
+  transition:transform .15s,background .15s}
+.gift-ovals button:hover{background:var(--brand-tint);transform:translateY(-1px)}
+.gift-ovals button b{font-size:13.5px;line-height:1.3;word-break:keep-all}
+.gift-ovals button small{font-size:11px;color:var(--muted)}
+.gift-ovals button.owned{border-style:dashed}
+@media (max-width:360px){.gift-ovals{grid-template-columns:repeat(2,1fr)}}
+.fab-gift{padding-left:18px;padding-right:18px}

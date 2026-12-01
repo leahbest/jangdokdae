@@ -7,14 +7,9 @@ import { Cover } from './visuals';
 export type Gift = { id: string; name: string; jar_name: string; type: JarType; note: string; count: number; preview: string[] };
 type GiftItem = Pick<Item, 'title' | 'creator' | 'sub' | 'cover_url' | 'source_url'>;
 
-/** 할머니 그림. 그림 파일(/gifts/grandma.png)이 생기면 그걸, 없으면 임시 얼굴을 보여줘요. */
-export function Grandma({ size = 56 }: { size?: number }) {
-  const [ok, setOk] = useState(true);
-  return ok ? (
-    <img className="grandma" src="/gifts/grandma.png" alt="" width={size} height={size} onError={() => setOk(false)} />
-  ) : (
-    <span className="grandma grandma-temp" style={{ width: size, height: size, fontSize: size * 0.6 }} aria-hidden="true">👵</span>
-  );
+/** 장독을 젓는 할머니 (제작자 그림, 배경 투명) */
+export function Grandma({ size = 56, className = '' }: { size?: number; className?: string }) {
+  return <img className={`grandma ${className}`} src="/gifts/grandma.webp" alt="" width={size} height={size} decoding="async" />;
 }
 
 export function GiftSheet({ jars, onClose, onReceive, onOpenJar }: {
@@ -72,41 +67,23 @@ export function GiftSheet({ jars, onClose, onReceive, onOpenJar }: {
 
   return (
     <Sheet onClose={onClose} label="할머니의 선물">
-      <div className="gift-head">
-        <Grandma size={64} />
-        <div>
-          <h2>할머니의 선물</h2>
-          <p className="lead">“얘야, 할미가 장독 몇 개 미리 담가놨다. 마음에 드는 걸로 골라 가거라.”</p>
-        </div>
+      <div className="gift-hero">
+        <Grandma size={180} className="grandma-big" />
+        <h2>할머니의 선물</h2>
+        <p className="lead">“얘야, 할미가 장독 몇 개 미리 담가놨다.<br />마음에 드는 걸로 골라 가거라.”</p>
       </div>
       {err && <p className="err">{err}</p>}
       {!gifts && !err && <p className="hint">보따리 푸는 중…</p>}
-      <ul className="gift-list">
+      <ul className="gift-ovals">
         {(gifts || []).map((g) => (
           <li key={g.id}>
-            <button type="button" onClick={() => setPick(g)}>
-              <span className="gift-covers" aria-hidden="true">
-                {g.preview.map((u, i) => <img key={i} src={u} alt="" referrerPolicy="no-referrer" />)}
-              </span>
-              <span className="gift-text">
-                <b>{g.name}</b>
-                <small>{g.count}권{owned(g) ? ' · 받았어요 ✓' : ''}</small>
-              </span>
-              <span className="gift-go" aria-hidden="true">›</span>
+            <button type="button" className={owned(g) ? 'owned' : ''} onClick={() => setPick(g)}>
+              <b>{g.name}</b>
+              <small>{g.count}권{owned(g) ? ' · 받았어요 ✓' : ''}</small>
             </button>
           </li>
         ))}
       </ul>
     </Sheet>
-  );
-}
-
-/** 오른쪽 아래 한 국자 뜨기 위에 놓이는 선물 버튼 아이콘 */
-export function GiftIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3.5" y="9" width="17" height="11" rx="2" />
-      <path d="M2.5 9h19M12 9v11M12 9c-1.5-3-5-4-5.5-1.8C6 9 9.5 9 12 9zm0 0c1.5-3 5-4 5.5-1.8C18 9 14.5 9 12 9z" />
-    </svg>
   );
 }

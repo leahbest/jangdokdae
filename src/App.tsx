@@ -12,7 +12,7 @@ import {
   AddSheet, CoverSheet, CrackSheet, ItemMenuSheet, JarMenuSheet, LadleSheet, MemoSheet, NewJarSheet, RatingSheet,
 } from './components/sheets';
 import { HelpSheet } from './components/Help';
-import { GiftIcon, GiftSheet } from './components/Gifts';
+import { GiftSheet } from './components/Gifts';
 import { AnnouncementBar } from './components/Announcement';
 import { Home } from './screens/Home';
 import { JarScreen } from './screens/JarScreen';
@@ -200,7 +200,7 @@ function Main({ store, account, onShowCode }: { store: Store; account: string | 
 
       {view.name !== 'report' && (
         <button className="fab fab-gift" type="button" onClick={() => openSheet({ k: 'gift' })} aria-label="할머니의 선물">
-          <GiftIcon />할머니의 선물
+          할머니의 선물
         </button>
       )}
       {view.name !== 'report' && (
