@@ -53,12 +53,12 @@ export function HelpSheet({ onClose }: { onClose: () => void }) {
 
           <div className="help-card">
             <h4>🎬 영화 · 드라마 · 예능</h4>
-            <p><b>검색</b> 탭에서 제목을 찾으면 <b>공식 포스터</b>까지 쏙! (TMDB 영화 데이터베이스)</p>
-            <p className="help-tip">원하는 포스터가 없으면 옆의 ‘표지 넣기’로 직접 넣어도 돼요.</p>
+            <p><b>표지 넣기</b> 탭에 <b>넷플릭스 · 라프텔 · 키노라이츠</b> 작품 페이지 주소를 붙여넣으면 포스터와 제목을 찾아와요.</p>
+            <p className="help-tip">티빙 · 쿠팡플레이 · 디즈니+ · 웨이브는 주소로 가져올 수 없어요. 포스터를 캡처해서 ‘사진 고르기’로 넣어주세요.</p>
           </div>
 
           <div className="help-card">
-            <h4>🎭 공연 · 연재 웹툰 (또는 검색에 없을 때)</h4>
+            <h4>🎭 공연 · 연재 웹툰 · 영상 (또는 검색에 없을 때)</h4>
             <p><b>표지 넣기</b> 탭에서 세 가지 중 하나를 골라요.</p>
             <ol className="help-ways">
               <li><b>이미지 복사 → 붙여넣기</b> <span className="pill">제일 쉬워요</span><br />
