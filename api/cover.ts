@@ -7,6 +7,9 @@ const ALLOWED = [
   'comic.naver.com', 'series.naver.com', 'page.kakao.com', 'webtoon.kakao.com', 'millie.co.kr',
   'onestory.co.kr', 'toptoon.com', 'mrblue.com', 'themoviedb.org', 'watcha.com', 'kopis.or.kr',
   'interpark.com', 'nol.com', 'yanolja.com', 'ticketlink.co.kr', 'playdb.co.kr', 'themusical.co.kr', 'sac.or.kr',
+  // 영화·드라마·예능: OTT와 영화 정보 사이트 작품 페이지
+  'netflix.com', 'tving.com', 'wavve.com', 'coupangplay.com', 'disneyplus.com', 'laftel.net', 'kinolights.com',
+  'primevideo.com', 'serieson.naver.com', 'cgv.co.kr', 'lottecinema.co.kr', 'megabox.co.kr',
 ];
 const allowed = (host: string) => ALLOWED.some((d) => host === d || host.endsWith(`.${d}`));
 
@@ -59,6 +62,13 @@ export default async function handler(req: Req, res: Res) {
           .trim();
       }
       title = title.replace(/\s*[-|:]\s*(리디|RIDI|레진코믹스|봄툰|교보문고|알라딘|YES24|네이버.*|카카오.*)$/i, '').trim();
+      // OTT: "소년심판 | 넷플릭스 공식 사이트", "… 시청 | 디즈니+", "… | TVING" → 제목만
+      if (/netflix|tving|wavve|coupangplay|disneyplus|laftel|kinolights|primevideo|serieson|watcha|cgv|lottecinema|megabox/.test(url.hostname)) {
+        title = title.split(/\s+[|｜]\s+/)[0]
+          .replace(/\s*(시청하기|시청|보기|다시보기|전체\s*회차|무료\s*보기)\s*$/, '')
+          .replace(/^(넷플릭스|Netflix|티빙|TVING|웨이브|wavve|쿠팡플레이|디즈니\+|라프텔|키노라이츠|왓챠)\s*[-:]?\s*/i, '')
+          .trim();
+      }
       if (/^(리디|RIDI|ridibooks|레진코믹스|봄툰.*|교보문고|알라딘|YES24|네이버 ?(웹툰|시리즈)|카카오페이지|카카오웹툰)$/i.test(title)) title = '';
       const og = meta(html, 'og:image');
       // 사이트 공통 공유 이미지(로고·배너)는 표지가 아니에요.
