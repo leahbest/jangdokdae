@@ -4,7 +4,7 @@ export type JarType = 'book' | 'webnovel' | 'comic' | 'movie' | 'drama' | 'varie
 export const TYPES: Record<JarType, { label: string; src: string | null }> = {
   book: { label: '책', src: '예스24' },
   webnovel: { label: '웹소설', src: '예스24' },
-  comic: { label: '웹툰·만화', src: '예스24' },
+  comic: { label: '웹툰·만화', src: '만화규장각·예스24' },
   // 영화·드라마·예능: TMDB는 광고가 있는 서비스엔 유료라 검색 대신 표지 넣기(OTT 주소·포스터 붙여넣기)
   movie: { label: '영화', src: null },
   drama: { label: '드라마', src: null },

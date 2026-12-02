@@ -1,5 +1,5 @@
 // 표지 검색: GET /api/search?type=book&q=데미안
-// 책·웹소설·웹툰/만화 → 예스24 검색(결과 없거나 오류면 카카오 책 검색), 영화·드라마·예능 → TMDB, 공연은 표지 넣기
+// 책·웹소설 → 예스24(없으면 카카오), 웹툰·만화 → 만화규장각 연재 웹툰 + 예스24 단행본, 나머지는 표지 넣기
 // 키는 Vercel 환경 변수(YES24_KEY, KAKAO_REST_KEY, TMDB_TOKEN)에만 둬요.
 import { HttpError, decode, fetchWithTimeout, https, one, type Hit, type Req, type Res } from './_lib.js';
 
@@ -92,6 +92,59 @@ async function yes24Books(q: string): Promise<Hit[] | null> {
   }));
 }
 
+/* ── 만화규장각 Open API: 연재 웹툰 (하루 1,000회) ── */
+type KmasItem = { prdctNm?: string; title?: string; pictrWritrNm?: string; sntncWritrNm?: string; pltfomCdNm?: string | null;
+  fnshYn?: string | null; mainGenreCdNm?: string | null; imageDownloadUrl?: string | null };
+
+async function kmasWebtoons(q: string): Promise<Hit[]> {
+  const key = process.env.KMAS_KEY?.trim();
+  if (!key) return [];
+  const u = new URL('https://www.kmas.or.kr/openapi/search/bookAndWebtoonList');
+  u.searchParams.set('prvKey', key);
+  u.searchParams.set('listSeCd', '1');
+  u.searchParams.set('title', q);
+  u.searchParams.set('pageNo', '1');
+  u.searchParams.set('viewItemCnt', '50');
+  try {
+    const r = await fetchWithTimeout(u.toString(), { headers: { accept: 'application/json' } }, 6000);
+    if (!r.ok) return [];
+    const body = (await r.json()) as { result?: { resultState?: string }; itemList?: KmasItem[] };
+    if (body.result?.resultState !== 'success') return [];
+    const seen = new Set<string>();
+    const norm = (x: string) => x.replace(/[\s\p{P}]/gu, '').toLowerCase();
+    const nq = norm(q);
+    return (body.itemList || [])
+      .filter((it) => it.pltfomCdNm) // 플랫폼이 있는 것 = 연재 웹툰 (단행본은 예스24에서)
+      .map((it) => {
+        const title = decode(it.prdctNm || it.title || '');
+        const people = [...new Set([it.sntncWritrNm, it.pictrWritrNm].filter(Boolean).map((x) => decode(x!)))].join(' / ');
+        const done = it.fnshYn === 'Y' ? '완결' : it.fnshYn === 'N' ? '연재 중' : '';
+        return {
+          hit: {
+            title, creator: people,
+            sub: ['웹툰', it.pltfomCdNm, done, it.mainGenreCdNm].filter(Boolean).join(' · '),
+            cover: https((it.imageDownloadUrl || '').replace(':443/', '/')) || null,
+            link: null,
+          } as Hit,
+          s: norm(title) === nq ? 2 : norm(title).startsWith(nq) ? 1 : 0,
+        };
+      })
+      .filter(({ hit }) => { const k = `${hit.title}|${hit.sub}`; if (seen.has(k)) return false; seen.add(k); return true; })
+      .sort((a, b) => b.s - a.s)
+      .map((x) => x.hit)
+      .slice(0, 15);
+  } catch {
+    return [];
+  }
+}
+
+/** 웹툰·만화 장독: 연재 웹툰(만화규장각) 먼저, 그다음 단행본(예스24) */
+async function comics(q: string): Promise<Hit[]> {
+  const [w, b] = await Promise.all([kmasWebtoons(q), books(q).catch(() => [] as Hit[])]);
+  if (!w.length && !b.length) return books(q);
+  return [...w, ...b];
+}
+
 async function books(q: string): Promise<Hit[]> {
   const y = await yes24Books(q);
   if (y) return y;
@@ -146,7 +199,8 @@ export default async function handler(req: Req, res: Res) {
     if (q.length > 100) throw new HttpError(400, '검색어가 너무 길어요.');
     let hits: Hit[];
     switch (type) {
-      case 'book': case 'comic': case 'webnovel': case 'free': hits = await books(q); break;
+      case 'book': case 'webnovel': case 'free': hits = await books(q); break;
+      case 'comic': hits = await comics(q); break;
       case 'movie': hits = await tmdb(q, 'movie'); break;
       case 'drama': case 'variety': hits = await tmdb(q, 'tv'); break;
       default: throw new HttpError(400, '이 종류는 검색 대신 표지 넣기로 담아요.');
