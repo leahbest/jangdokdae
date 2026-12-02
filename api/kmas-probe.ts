@@ -8,8 +8,11 @@ export default async function handler(req: Req, res: Res) {
     if (!key) throw new HttpError(503, 'no KMAS_KEY');
     const mode = one(req.query.mode) || 'list';
     const q = one(req.query.q).slice(0, 40);
-    const u = new URL('https://www.kmas.or.kr/openapi/search/bookAndWebtoonList');
-    u.searchParams.set('prvKey', key);
+    const host = one(req.query.host) === 'bare' ? 'https://kmas.or.kr' : 'https://www.kmas.or.kr';
+    const ep = one(req.query.ep) === 'dcmt' ? 'dcmtDtaList' : 'bookAndWebtoonList';
+    const u = new URL(`${host}/openapi/search/${ep}`);
+    u.searchParams.set('prvKey', one(req.query.badkey) ? 'WRONGKEY123' : key);
+    if (one(req.query.isbn)) u.searchParams.set('isbn', one(req.query.isbn));
     u.searchParams.set('viewItemCnt', one(req.query.n) || '5');
     u.searchParams.set('pageNo', one(req.query.page) || '1');
     if (one(req.query.se)) u.searchParams.set('listSeCd', one(req.query.se));
@@ -23,7 +26,7 @@ export default async function handler(req: Req, res: Res) {
     let body: unknown = null;
     try { body = JSON.parse(text); } catch { body = text.slice(0, 500); }
     res.setHeader('Cache-Control', 'no-store');
-    res.status(200).json({ status: r.status, ms: Date.now() - t, body });
+    res.status(200).json({ status: r.status, ms: Date.now() - t, keyLen: key.length, url: u.toString().replace(key, '***'), body });
   } catch (e) {
     const err = e instanceof HttpError ? e : new HttpError(500, String(e));
     res.status(err.status).json({ error: err.message });
