@@ -492,3 +492,4 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .plead-say{font-family:var(--f-display);font-size:17px;margin:0 0 8px}
 .plead-done .sheet-actions{justify-content:center}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.src-count{justify-content:flex-end}
