@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "kr.jangdok.app",
+    "sha256_cert_fingerprints": [
+      "94:5D:A4:88:14:6D:87:CE:D4:3B:15:69:E5:19:1D:0F:09:B1:3A:E4:D8:32:76:7B:3D:80:2F:42:9A:54:D7:6E"
+    ]
+  }
+}]
