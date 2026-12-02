@@ -1,10 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "kr.jangdok.app",
-    "sha256_cert_fingerprints": [
-      "94:5D:A4:88:14:6D:87:CE:D4:3B:15:69:E5:19:1D:0F:09:B1:3A:E4:D8:32:76:7B:3D:80:2F:42:9A:54:D7:6E"
-    ]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.jangdok.app",
+      "sha256_cert_fingerprints": [
+        "FA:AF:DE:0F:77:AC:11:75:7C:9E:A1:59:67:F2:47:CC:93:77:04:C7:0B:B3:E7:C3:3D:BB:A6:04:D2:81:F1:41",
+        "94:5D:A4:88:14:6D:87:CE:D4:3B:15:69:E5:19:1D:0F:09:B1:3A:E4:D8:32:76:7B:3D:80:2F:42:9A:54:D7:6E"
+      ]
+    }
   }
-}]
+]
