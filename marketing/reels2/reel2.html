@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* 장독대 릴스 2 "할머니의 부탁": 1080x1920, 18초. render(t)로 프레임마다 그려요.
+   인스타 UI에 가리지 않게 위 200px·아래 340px은 비워둬요. */
+:root{--paper:#fbf8f4;--cream:#f4ece2;--ink:#2a231d;--muted:#8a7f74;--brand:#6e4a33;--tint:#ecdfd2;
+  --disp:"Gowun Batang",serif;--body:"IBM Plex Sans KR",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000}
+#stage{width:1080px;height:1920px;position:relative;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,#fdfaf6 0%,#f3eadf 100%);font-family:var(--body);color:var(--ink)}
+.layer{position:absolute;inset:0;opacity:0}
+.cap{position:absolute;z-index:5;left:70px;right:70px;text-align:center;font-family:var(--disp);font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.cap em{font-style:normal;color:var(--brand)}
+.sub{font-family:var(--body);font-weight:500;color:var(--muted)}
+.phone{position:absolute;left:210px;top:560px;width:660px;height:1170px;border-radius:78px;background:#1f1a16;padding:18px;box-shadow:0 40px 90px rgba(60,40,25,.3)}
+.screen{position:relative;width:100%;height:100%;border-radius:62px;overflow:hidden;background:#fff}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ripple{position:absolute;width:150px;height:150px;border-radius:50%;border:7px solid var(--brand);opacity:0;pointer-events:none}
+.grandma{position:absolute;left:50%;top:690px;width:560px;transform-origin:50% 90%}
+.tag{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 40px var(--body);padding:16px 34px;border-radius:999px;background:#fff;border:4px solid var(--brand);color:var(--brand)}
+.home{position:absolute;inset:0;background:linear-gradient(160deg,#cfe0f3,#e9dcf3);padding:120px 50px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:46px 26px}
+.app{display:flex;flex-direction:column;align-items:center;gap:12px;font:500 24px var(--body);color:#333}
+.app i{display:block;width:110px;height:110px;border-radius:30px;background:#fff;opacity:.75}
+.app img{width:110px;height:110px;border-radius:30px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+</style></head><body>
+<div id="stage">
+
+  <!-- 1. 할머니의 부탁 -->
+  <div class="layer" id="L1">
+    <div class="cap" id="c1a" style="top:260px;font-size:84px">얘야…</div>
+    <div class="cap" id="c1b" style="top:400px;font-size:76px">할미 장독 좀<br><em>같이 깨 줄 사람?</em></div>
+    <img class="grandma" id="gma" src="../../public/gifts/grandma.webp" alt="">
+  </div>
+
+  <!-- 2. 할머니의 선물 -->
+  <div class="layer" id="L2">
+    <div class="cap" id="c2a" style="top:250px;font-size:72px">세계문학전집 <em>497권</em>,<br>한 번에 담가놨다</div>
+    <div class="phone" id="ph2"><div class="screen">
+      <img id="s2a" src="shots/a_gift.png" alt=""><img id="s2b" src="shots/b_gift_minumsa.png" alt="" style="opacity:0">
+      <div class="ripple" id="r2"></div></div></div>
+  </div>
+
+  <!-- 3. 웹툰 검색 -->
+  <div class="layer" id="L3">
+    <div class="cap" id="c3a" style="top:250px;font-size:76px">연재 웹툰도<br><em>검색으로 쏙</em></div>
+    <div class="phone" id="ph3"><div class="screen"><img src="shots/c_webtoon_search.png" alt=""></div></div>
+  </div>
+
+  <!-- 4. 흑백 → 컬러, 다크 모드 -->
+  <div class="layer" id="L4">
+    <div class="cap" id="c4a" style="top:250px;font-size:76px">다 보면 콕!<br><em>흑백이 컬러로</em></div>
+    <div class="cap" id="c4b" style="top:250px;font-size:76px;opacity:0">다크 모드도<br><em>돼요 🌙</em></div>
+    <div class="phone" id="ph4"><div class="screen">
+      <img id="s4a" src="shots/e_jar_after.png" alt="" style="filter:grayscale(1)">
+      <img id="s4b" src="shots/e_jar_after.png" alt="" style="opacity:0">
+      <img id="s4c" src="shots/f_jar_dark.png" alt="" style="opacity:0">
+      <div class="ripple" id="r4"></div></div></div>
+  </div>
+
+  <!-- 5. 앱으로 -->
+  <div class="layer" id="L5">
+    <div class="cap" id="c5a" style="top:250px;font-size:80px">이제 <em>앱</em>으로<br>나와요 📱</div>
+    <div class="phone" id="ph5"><div class="screen"><div class="home"><div class="apps" id="apps"></div></div></div></div>
+  </div>
+
+  <!-- 6. 테스터 모집 -->
+  <div class="layer" id="L6">
+    <img class="grandma" id="gma2" src="../../public/gifts/grandma.webp" alt="" style="top:760px;width:420px">
+    <div class="cap" id="c6a" style="top:250px;font-size:84px">안드로이드 테스터<br><em>5명만 더!</em></div>
+    <div class="cap sub" id="c6b" style="top:520px;font-size:46px;color:var(--ink)">14일만 같이 써주실 분? 🙋</div>
+    <div class="tag" id="c6c" style="top:1360px">DM 주세요 💌</div>
+  </div>
+
+</div>
+<script>
+const $=(id)=>document.getElementById(id);
+const clamp=(x)=>Math.max(0,Math.min(1,x));
+const lin=(t,a,b)=>clamp((t-a)/(b-a));
+const easeOut=(k)=>1-Math.pow(1-k,3);
+const back=(k)=>{const c=1.7;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
+const show=(el,t,a,b,f)=>{el.style.opacity=Math.min(lin(t,a,a+f),1-lin(t,b-f,b));};
+const rise=(el,t,a,dist=40)=>{const k=easeOut(lin(t,a,a+.45));el.style.transform=`translateY(${(1-k)*dist}px)`;el.style.opacity=Math.min(parseFloat(el.style.opacity||1),k);};
+const SC=624/1080; // 스크린샷 → 휴대폰 화면 비율
+function ripple(el,t,at,x,y){const k=lin(t,at-.05,at+.45);el.style.opacity=k>0&&k<1?1-k:0;
+  el.style.left=(x*SC-75)+'px';el.style.top=(y*SC-75)+'px';el.style.transform=`scale(${.3+k})`;}
+function phoneIn(el,t,a){const k=easeOut(lin(t,a,a+.5));el.style.transform=`translateY(${(1-k)*180}px)`;}
+
+// 홈 화면 앱 아이콘
+const names=['메시지','카메라','갤러리','설정','지도','캘린더','메모','시계','음악','날씨','장독대','Play 스토어'];
+$('apps').innerHTML=names.map((n,i)=>i===10?`<div class="app" id="jd"><img src="../../public/icons/icon-512.png" alt=""><span>${n}</span></div>`:`<div class="app"><i></i><span>${n}</span></div>`).join('');
+
+const DUR=18;
+function render(t){
+  show($('L1'),t,0,3.2,.2); show($('L2'),t,3.0,6.2,.25); show($('L3'),t,6.0,9.2,.25);
+  show($('L4'),t,9.0,12.2,.25); show($('L5'),t,12.0,15.2,.25); show($('L6'),t,15.0,DUR+1,.3);
+
+  // 1
+  $('c1a').style.opacity=1; rise($('c1a'),t,0.1);
+  $('c1b').style.opacity=lin(t,0.9,1.3); rise($('c1b'),t,0.9,30);
+  const gk=back(lin(t,0.2,0.8));
+  $('gma').style.transform=`translateX(-50%) scale(${.6+.4*gk}) rotate(${Math.sin(t*5)*2.5}deg)`; $('gma').style.opacity=lin(t,0.2,0.4);
+
+  // 2: 선물 → 민음사 미리보기
+  $('c2a').style.opacity=1; rise($('c2a'),t,3.1); phoneIn($('ph2'),t,3.0);
+  ripple($('r2'),t,4.3,875,1150);
+  $('s2b').style.opacity=lin(t,4.55,4.8);
+
+  // 3
+  $('c3a').style.opacity=1; rise($('c3a'),t,6.1); phoneIn($('ph3'),t,6.0);
+
+  // 4: 콕 → 데미안 컬러 → 다크 모드
+  $('c4a').style.opacity=Math.min(1,1-lin(t,11.0,11.2)); if(t<11) rise($('c4a'),t,9.1);
+  $('c4b').style.opacity=lin(t,11.2,11.4);
+  phoneIn($('ph4'),t,9.0);
+  ripple($('r4'),t,10.1,250,950);
+  $('s4b').style.opacity=lin(t,10.15,10.6);
+  $('s4c').style.opacity=lin(t,11.1,11.5);
+
+  // 5: 홈 화면에 장독대 아이콘이 뿅
+  $('c5a').style.opacity=1; rise($('c5a'),t,12.1); phoneIn($('ph5'),t,12.0);
+  const jk=back(lin(t,12.9,13.4)); $('jd').style.transform=`scale(${t<12.9?0:jk})`;
+  const bob=t>13.4?1+0.05*Math.sin((t-13.4)*6):1; $('jd').querySelector('img').style.transform=`scale(${bob})`;
+
+  // 6
+  $('c6a').style.opacity=1; rise($('c6a'),t,15.1);
+  $('c6b').style.opacity=lin(t,15.8,16.1); rise($('c6b'),t,15.8,24);
+  const ck=back(lin(t,16.4,16.8)); $('c6c').style.opacity=lin(t,16.4,16.5); $('c6c').style.transform=`translateX(-50%) scale(${.5+.5*ck})`;
+  const g2=back(lin(t,15.2,15.7)); $('gma2').style.transform=`translateX(-50%) scale(${.7+.3*g2}) rotate(${Math.sin(t*5)*2.5}deg)`; $('gma2').style.opacity=lin(t,15.2,15.4);
+}
+window.render=render; window.DUR=DUR;
+render(0);
+</script>
+</body></html>
